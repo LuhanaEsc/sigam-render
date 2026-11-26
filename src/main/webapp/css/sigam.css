@@ -1,0 +1,81 @@
+:root {
+    --minsa-azul: #005596;
+    --minsa-azul-oscuro: #003d6b;
+    --minsa-celeste: #e8f1f8;
+    --minsa-rojo: #d32f2f;
+    --minsa-verde: #2e7d32;
+    --texto-principal: #212529;
+}
+
+body {
+    font-family: 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 14px;
+    color: var(--texto-principal);
+    background-color: #f4f6f9;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.navbar-minsa {
+    background-color: var(--minsa-azul);
+    border-bottom: 4px solid var(--minsa-rojo);
+}
+
+.sidebar-minsa {
+    background-color: #ffffff;
+    border-right: 1px solid #dee2e6;
+    min-height: calc(100vh - 115px);
+}
+
+.sidebar-minsa .nav-link {
+    color: #333;
+    font-weight: 500;
+    padding: 0.65rem 1rem;
+    border-radius: 0.375rem;
+    margin-bottom: 0.25rem;
+}
+
+.sidebar-minsa .nav-link:hover,
+.sidebar-minsa .nav-link.active {
+    background-color: var(--minsa-celeste);
+    color: var(--minsa-azul);
+    font-weight: 600;
+}
+
+.btn-principal {
+    background-color: var(--minsa-azul);
+    border-color: var(--minsa-azul);
+    color: #fff;
+}
+
+.btn-principal:hover {
+    background-color: var(--minsa-azul-oscuro);
+    border-color: var(--minsa-azul-oscuro);
+    color: #fff;
+}
+
+.card-sigam {
+    border: none;
+    border-top: 3px solid var(--minsa-azul);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.campo-error {
+    border-color: var(--minsa-rojo) !important;
+    background-color: #fff8f8;
+}
+
+.texto-validacion {
+    color: var(--minsa-rojo);
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.footer-minsa {
+    background-color: #ffffff;
+    border-top: 1px solid #dee2e6;
+    margin-top: auto;
+    font-size: 0.875rem;
+    color: #6c757d;
+}

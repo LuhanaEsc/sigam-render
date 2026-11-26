@@ -1,0 +1,138 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page import="pe.edu.usil.sigam.bean.BeanUsuario" %>
+<%
+    BeanUsuario usuarioActual = (BeanUsuario) session.getAttribute("usuario");
+    String rolActual = (usuarioActual != null && usuarioActual.getNombreRol() != null)
+            ? usuarioActual.getNombreRol() : "";
+    String paginaActual = request.getRequestURI();
+%>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIGAM - Centro de Salud La Molina</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="<%= request.getContextPath() %>/css/sigam.css" rel="stylesheet">
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark navbar-minsa px-3 py-2">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="<%= request.getContextPath() %>/menu.jsp">
+            <span class="badge bg-danger">MINSA</span>
+            <span>SIGAM | C.S. La Molina</span>
+        </a>
+        <% if (usuarioActual != null) { %>
+        <div class="d-flex align-items-center text-white gap-3 ms-auto">
+            <div class="text-end lh-sm">
+                <div class="fw-semibold"><%= usuarioActual.getNombres() %> <%= usuarioActual.getApellidos() %></div>
+                <small class="text-light opacity-75">Rol: <%= rolActual %></small>
+            </div>
+            <a href="<%= request.getContextPath() %>/login.jsp?logout=1" class="btn btn-outline-light btn-sm">
+                Cerrar sesión
+            </a>
+        </div>
+        <% } %>
+    </div>
+</nav>
+
+<div class="container-fluid flex-grow-1">
+    <div class="row">
+        <% if (usuarioActual != null) { %>
+        <aside class="col-md-3 col-lg-2 sidebar-minsa p-3">
+            <div class="text-uppercase text-muted fw-bold small mb-2 px-2">Navegación</div>
+            <ul class="nav flex-column">
+                <li class="nav-item">
+                    <a class="nav-link <%= paginaActual.endsWith("menu.jsp") ? "active" : "" %>"
+                       href="<%= request.getContextPath() %>/menu.jsp">Inicio</a>
+                </li>
+
+                <% if ("Personal de admisión".equals(rolActual) || "Administrador".equals(rolActual)) { %>
+                <li class="nav-item mt-2 text-uppercase text-muted fw-bold small px-2">Admisión y Citas</li>
+                <li class="nav-item">
+                    <a class="nav-link <%= paginaActual.contains("registrarPaciente") ? "active" : "" %>"
+                       href="<%= request.getContextPath() %>/registrarPaciente.jsp">Registrar Paciente</a>
+                </li>
+                <% } %>
+
+                <% if ("Personal de admisión".equals(rolActual) || "Paciente".equals(rolActual)) { %>
+                <li class="nav-item">
+                    <a class="nav-link <%= paginaActual.contains("solicitarCita") ? "active" : "" %>"
+                       href="<%= request.getContextPath() %>/solicitarCita.jsp">Solicitar Cita</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <%= paginaActual.contains("gestionarCita") ? "active" : "" %>"
+                       href="<%= request.getContextPath() %>/gestionarCita.jsp">Reprogramar / Cancelar</a>
+                </li>
+                <% } %>
+
+                <% if ("Personal de admisión".equals(rolActual)) { %>
+                <li class="nav-item">
+                    <a class="nav-link <%= paginaActual.contains("confirmarAsistencia") ? "active" : "" %>"
+                       href="<%= request.getContextPath() %>/confirmarAsistencia.jsp">Confirmar Asistencia</a>
+                </li>
+                <% } %>
+
+                <% if ("Enfermero".equals(rolActual)) { %>
+                <li class="nav-item mt-2 text-uppercase text-muted fw-bold small px-2">Atención Previa</li>
+                <li class="nav-item">
+                    <a class="nav-link <%= paginaActual.contains("registrarTriaje") ? "active" : "" %>"
+                       href="<%= request.getContextPath() %>/triaje">Cola y Triaje</a>
+                </li>
+                <% } %>
+
+                <% if ("Médico".equals(rolActual)) { %>
+                <li class="nav-item mt-2 text-uppercase text-muted fw-bold small px-2">Consulta Médica</li>
+                <li class="nav-item">
+                    <a class="nav-link <%= paginaActual.contains("AtencionMedica") ? "active" : "" %>"
+                       href="<%= request.getContextPath() %>/AtencionMedica.jsp">Atención Médica</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <%= paginaActual.contains("historiaClinica") ? "active" : "" %>"
+                       href="<%= request.getContextPath() %>/historiaClinica.jsp">Historia Clínica</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <%= paginaActual.contains("emitirReferencia") ? "active" : "" %>"
+                       href="<%= request.getContextPath() %>/referencia">Emitir Referencia</a>
+                </li>
+                <% } %>
+
+                <% if ("Administrador".equals(rolActual)) { %>
+                <li class="nav-item mt-2 text-uppercase text-muted fw-bold small px-2">Administración</li>
+                <li class="nav-item">
+                    <a class="nav-link <%= paginaActual.contains("programarCupos") ? "active" : "" %>"
+                       href="<%= request.getContextPath() %>/programarCupos.jsp">Programar Cupos</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <%= paginaActual.contains("generarReporte") ? "active" : "" %>"
+                       href="<%= request.getContextPath() %>/generarReporte.jsp">Reportes de Gestión</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <%= paginaActual.contains("gestionarUsuario") ? "active" : "" %>"
+                       href="<%= request.getContextPath() %>/usuario">Usuarios y Roles</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <%= paginaActual.contains("gestionarPersonal") ? "active" : "" %>"
+                       href="<%= request.getContextPath() %>/gestionarPersonal.jsp">Perfiles de Personal</a>
+                </li>
+                <% } %>
+            </ul>
+        </aside>
+        <main class="col-md-9 col-lg-10 p-4">
+        <% } else { %>
+        <main class="col-12 p-4">
+        <% } %>
+
+        <% if (request.getAttribute("exito") != null) { %>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                <strong>Confirmación:</strong> <%= request.getAttribute("exito") %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% } %>
+
+        <% if (request.getAttribute("error") != null) { %>
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                <strong>Atención:</strong> <%= request.getAttribute("error") %>
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        <% } %>

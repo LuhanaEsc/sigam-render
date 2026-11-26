@@ -1,0 +1,34 @@
+</main>
+    </div>
+</div>
+
+<footer class="footer-minsa py-3 px-4">
+    <div class="container-fluid d-flex flex-wrap justify-content-between align-items-center">
+        <span>Centro de Salud La Molina — DIRIS Lima Este | Ministerio de Salud (MINSA)</span>
+        <span>SIGAM v1.0.0</span>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+document.addEventListener("invalid", function (e) {
+    const el = e.target;
+    el.classList.add("campo-error");
+    if (el.validity.valueMissing) {
+        el.setCustomValidity("Este campo es obligatorio.");
+    } else if (el.validity.patternMismatch) {
+        if (el.name === "dni") el.setCustomValidity("El DNI debe tener exactamente 8 dígitos numéricos.");
+        else if (el.name === "telefono") el.setCustomValidity("El teléfono debe tener 9 dígitos.");
+        else el.setCustomValidity("El formato ingresado no es válido.");
+    } else if (el.validity.typeMismatch && el.type === "email") {
+        el.setCustomValidity("Ingrese un correo electrónico válido.");
+    }
+}, true);
+
+document.addEventListener("input", function (e) {
+    e.target.setCustomValidity("");
+    e.target.classList.remove("campo-error");
+});
+</script>
+</body>
+</html>
