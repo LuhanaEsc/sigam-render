@@ -1,0 +1,7 @@
+ALTER TABLE referencia_medica
+    ADD COLUMN IF NOT EXISTS id_atencion INTEGER,
+    ADD COLUMN IF NOT EXISTS id_establecimiento INTEGER,
+    ADD COLUMN IF NOT EXISTS fecha DATE DEFAULT CURRENT_DATE,
+    ADD COLUMN IF NOT EXISTS documento_pdf VARCHAR(255);
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE referencia_medica TO sigam_user;

@@ -5,11 +5,28 @@
     BeanTriaje triaje = (BeanTriaje) request.getAttribute("triaje");
     List<BeanHistorialItem> historial = (List<BeanHistorialItem>) request.getAttribute("historial");
     Integer idAtencion = (Integer) request.getAttribute("idAtencion");
-    String dni = request.getParameter("dni") != null ? request.getParameter("dni") : "";
-    String idOrden = request.getParameter("idOrdenAtencion") != null ? request.getParameter("idOrdenAtencion") : "";
+    String error = (String) request.getAttribute("error");
+    String exito = (String) request.getAttribute("exito");
+    String dni = request.getParameter("dni") != null ? request.getParameter("dni").trim() : "";
+    String idOrden = request.getParameter("idOrdenAtencion") != null ? request.getParameter("idOrdenAtencion").trim() : "";
+    boolean buscoDatos = "POST".equalsIgnoreCase(request.getMethod()) && (!dni.isEmpty() || !idOrden.isEmpty());
 %>
 
 <h4 class="fw-bold text-primary mb-3">Consulta de Medicina General (CUS08)</h4>
+
+<% if (error != null && !error.isEmpty()) { %>
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <strong>Error:</strong> <%= error %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+</div>
+<% } %>
+
+<% if (exito != null && !exito.isEmpty()) { %>
+<div class="alert alert-success alert-dismissible fade show" role="alert">
+    <strong>¡Listo!</strong> <%= exito %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+</div>
+<% } %>
 
 <div class="card card-sigam mb-4">
     <div class="card-body">
@@ -39,6 +56,10 @@
     Talla: <%= triaje.getTalla() %> m |
     <span class="badge bg-danger">Prioridad <%= triaje.getPrioridad() %></span>
     <div class="mt-1"><strong>Síntomas:</strong> <%= triaje.getSintomas() != null ? triaje.getSintomas() : "Ninguno" %></div>
+</div>
+<% } else if (buscoDatos && !idOrden.isEmpty()) { %>
+<div class="alert alert-warning">
+    No se encontró registro de triaje para la <strong>Orden de Atención #<%= idOrden %></strong>.
 </div>
 <% } %>
 
@@ -96,7 +117,7 @@
             <tbody>
             <% for (BeanHistorialItem item : historial) { %>
                 <tr>
-                    <td><%= item.getFecha().toLocalDate() %></td>
+                    <td><%= item.getFecha() != null ? item.getFecha().toLocalDate() : "" %></td>
                     <td><span class="badge bg-secondary"><%= item.getTipo() %></span></td>
                     <td><%= item.getResumen() %></td>
                     <td><%= item.getDetalle() %></td>
@@ -105,6 +126,10 @@
             </tbody>
         </table>
     </div>
+</div>
+<% } else if (buscoDatos && !dni.isEmpty() && error == null) { %>
+<div class="alert alert-secondary">
+    El paciente con DNI <strong><%= dni %></strong> no registra antecedentes previos en su historia clínica.
 </div>
 <% } %>
 
