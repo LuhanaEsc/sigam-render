@@ -45,9 +45,29 @@
             border-radius: 10px;
             margin-bottom: 20px;
             box-shadow: 0 2px 6px rgba(15, 76, 129, 0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
         }
         .page-header h1 { margin: 0; font-size: 22px; font-weight: 600; }
         .page-header p { margin: 4px 0 0; font-size: 13px; color: #dbeafe; }
+        .btn-back {
+            display: inline-block;
+            padding: 9px 15px;
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+            text-decoration: none;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .btn-back:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
         .card {
             background: var(--bg-card);
             border: 1px solid var(--border);
@@ -129,8 +149,11 @@
 <div class="container">
 
     <div class="page-header">
-        <h1>Consulta de Medicina General (CUS08)</h1>
-        <p>Búsqueda clínica por Orden de Atención, revisión de triaje y registro médico</p>
+        <div>
+            <h1>Consulta de Medicina General (CUS08)</h1>
+            <p>Búsqueda clínica por Orden de Atención, revisión de triaje y registro médico</p>
+        </div>
+        <a href="<%= request.getContextPath() %>/menu.jsp" class="btn-back">&larr; Regresar</a>
     </div>
 
     <% if (errorMsg != null) { %>
