@@ -1,0 +1,1 @@
+SELECT * FROM registro_atencion_medica ORDER BY id_atencion;
