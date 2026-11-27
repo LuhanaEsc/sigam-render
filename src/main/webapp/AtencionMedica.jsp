@@ -17,35 +17,121 @@
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>Consulta de Medicina General (CUS08)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIGAM - Consulta de Medicina General (CUS08)</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 24px; color: #1f2937; }
-        h1 { color: #0b5ed7; margin-bottom: 16px; }
-        .card { border: 1px solid #d1d5db; border-radius: 8px; padding: 16px; margin-bottom: 16px; background: #fff; }
-        .form-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
-        .field { display: flex; flex-direction: column; gap: 6px; }
+        :root {
+            --bg-page: #f4f7fb;
+            --bg-card: #ffffff;
+            --primary: #0f4c81;
+            --primary-hover: #0b3961;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-page);
+            color: var(--text-main);
+            margin: 0;
+            padding: 24px 16px;
+        }
+        .container { max-width: 980px; margin: 0 auto; }
+        .page-header {
+            background: var(--primary);
+            color: #fff;
+            padding: 18px 24px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(15, 76, 129, 0.15);
+        }
+        .page-header h1 { margin: 0; font-size: 22px; font-weight: 600; }
+        .page-header p { margin: 4px 0 0; font-size: 13px; color: #dbeafe; }
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        }
+        .card h3 {
+            margin: 0 0 14px;
+            font-size: 17px;
+            color: var(--primary);
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+        .form-row { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; }
+        .field { display: flex; flex-direction: column; gap: 6px; min-width: 180px; }
+        .field label { font-size: 13px; font-weight: 600; color: var(--text-main); }
         input[type="text"], input[type="number"], textarea {
-            padding: 8px 10px; border: 1px solid #9ca3af; border-radius: 6px; font-size: 14px;
+            width: 100%;
+            padding: 9px 12px;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            font-size: 14px;
+            font-family: inherit;
+            color: var(--text-main);
+            background: #fff;
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(15, 76, 129, 0.12);
         }
         button {
-            padding: 9px 16px; background: #0b5ed7; color: #fff; border: none;
-            border-radius: 6px; cursor: pointer; font-size: 14px;
+            padding: 10px 18px;
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
         }
-        button:hover { background: #094db1; }
-        .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 12px; border-radius: 6px; margin-bottom: 14px; }
-        .alert-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 12px; border-radius: 6px; margin-bottom: 14px; }
-        .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 12px; border-radius: 6px; margin-bottom: 14px; }
-        .triaje-box { background: #e0f2fe; border: 1px solid #7dd3fc; padding: 14px; border-radius: 6px; margin-bottom: 16px; }
-        .badge-prio { background: #dc2626; color: #fff; padding: 2px 8px; border-radius: 4px; font-weight: bold; }
-        .paciente-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+        button:hover { background: var(--primary-hover); }
+        .alert-error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; }
+        .alert-warn { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; }
+        .alert-ok { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; }
+        .triaje-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-left: 4px solid var(--primary);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+        }
+        .badge-prio {
+            background: #dc2626;
+            color: #fff;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-left: 6px;
+        }
+        .paciente-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 12px;
+            font-size: 14px;
+        }
+        .dato-item { background: #f8fafc; padding: 10px 12px; border-radius: 7px; border: 1px solid #e2e8f0; }
+        .dato-item span { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 2px; }
         table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-        th, td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; font-size: 14px; }
-        th { background: #f3f4f6; }
+        th, td { border: 1px solid #e2e8f0; padding: 10px 12px; text-align: left; font-size: 14px; }
+        th { background: #f1f5f9; color: var(--text-main); font-weight: 600; }
     </style>
 </head>
 <body>
+<div class="container">
 
-    <h1>Consulta de Medicina General (CUS08)</h1>
+    <div class="page-header">
+        <h1>Consulta de Medicina General (CUS08)</h1>
+        <p>Búsqueda clínica por Orden de Atención, revisión de triaje y registro médico</p>
+    </div>
 
     <% if (errorMsg != null) { %>
         <div class="alert-error"><%= errorMsg %></div>
@@ -56,11 +142,12 @@
     <% } %>
 
     <div class="card">
+        <h3>Buscar Orden de Atención</h3>
         <form action="<%= request.getContextPath() %>/AtencionServlet" method="post">
             <input type="hidden" name="accion" value="cargar">
             <div class="form-row">
                 <div class="field">
-                    <label for="idOrdenAtencion"><strong>ID Orden de Atención *</strong></label>
+                    <label for="idOrdenAtencion">ID Orden de Atención *</label>
                     <input type="number" id="idOrdenAtencion" name="idOrdenAtencion" min="1" required
                            value="<%= idOrdenBuscada != null ? idOrdenBuscada : "" %>"
                            placeholder="Ej. 3">
@@ -74,12 +161,12 @@
         <div class="card">
             <h3>Datos del Paciente</h3>
             <div class="paciente-grid">
-                <div><strong>DNI:</strong> <%= paciente.getDni() %></div>
-                <div><strong>Nombres y Apellidos:</strong> <%= paciente.getNombres() %> <%= paciente.getApellidos() %></div>
-                <div><strong>Sexo:</strong> <%= paciente.getSexo() != null ? paciente.getSexo() : "-" %></div>
-                <div><strong>Fecha de Nacimiento:</strong> <%= paciente.getFechaNacimiento() != null ? paciente.getFechaNacimiento() : "-" %></div>
-                <div><strong>Teléfono:</strong> <%= paciente.getTelefono() != null ? paciente.getTelefono() : "-" %></div>
-                <div><strong>Condición:</strong> <%= paciente.getCondicion() != null ? paciente.getCondicion() : "-" %></div>
+                <div class="dato-item"><span>DNI</span><strong><%= paciente.getDni() %></strong></div>
+                <div class="dato-item"><span>Nombres y Apellidos</span><strong><%= paciente.getNombres() %> <%= paciente.getApellidos() %></strong></div>
+                <div class="dato-item"><span>Sexo</span><strong><%= paciente.getSexo() != null ? paciente.getSexo() : "-" %></strong></div>
+                <div class="dato-item"><span>Fecha de Nacimiento</span><strong><%= paciente.getFechaNacimiento() != null ? paciente.getFechaNacimiento() : "-" %></strong></div>
+                <div class="dato-item"><span>Teléfono</span><strong><%= paciente.getTelefono() != null ? paciente.getTelefono() : "-" %></strong></div>
+                <div class="dato-item"><span>Condición</span><strong><%= paciente.getCondicion() != null ? paciente.getCondicion() : "-" %></strong></div>
             </div>
         </div>
     <% } %>
@@ -92,10 +179,10 @@
                 PA: <%= triaje.getPresionArterial() %> mmHg |
                 FC: <%= triaje.getFrecuenciaCardiaca() %> lpm |
                 Peso: <%= triaje.getPeso() %> kg |
-                Talla: <%= triaje.getTalla() %> m |
+                Talla: <%= triaje.getTalla() %> m
                 <span class="badge-prio">Prioridad <%= triaje.getPrioridad() %></span>
             </div>
-            <div style="margin-top: 6px;">
+            <div style="margin-top: 8px;">
                 <strong>Síntomas:</strong> <%= triaje.getSintomas() %>
             </div>
         </div>
@@ -122,7 +209,7 @@
                     </tbody>
                 </table>
             <% } else { %>
-                <p>No hay registros previos en la historia clínica para este paciente.</p>
+                <p style="color: var(--text-muted); margin: 0;">No hay registros previos en la historia clínica para este paciente.</p>
             <% } %>
         </div>
 
@@ -133,24 +220,24 @@
                 <input type="hidden" name="idOrdenAtencion" value="<%= idOrdenBuscada %>">
                 <input type="hidden" name="dni" value="<%= paciente.getDni() %>">
 
-                <div class="form-row" style="margin-bottom: 12px;">
+                <div class="form-row" style="margin-bottom: 14px;">
                     <div class="field" style="flex: 1;">
-                        <label for="motivoConsulta"><strong>Motivo de Consulta *</strong></label>
+                        <label for="motivoConsulta">Motivo de Consulta *</label>
                         <input type="text" id="motivoConsulta" name="motivoConsulta" required>
                     </div>
                     <div class="field">
-                        <label for="cie10"><strong>Código Diagnóstico CIE-10 *</strong></label>
+                        <label for="cie10">Código Diagnóstico CIE-10 *</label>
                         <input type="text" id="cie10" name="cie10" required placeholder="Ej. J00">
                     </div>
                 </div>
 
-                <div class="field" style="margin-bottom: 12px;">
-                    <label for="tratamiento"><strong>Tratamiento *</strong></label>
+                <div class="field" style="margin-bottom: 14px;">
+                    <label for="tratamiento">Tratamiento *</label>
                     <textarea id="tratamiento" name="tratamiento" rows="2" required></textarea>
                 </div>
 
-                <div class="field" style="margin-bottom: 12px;">
-                    <label for="observaciones"><strong>Observaciones</strong></label>
+                <div class="field" style="margin-bottom: 16px;">
+                    <label for="observaciones">Observaciones</label>
                     <textarea id="observaciones" name="observaciones" rows="2"></textarea>
                 </div>
 
@@ -159,5 +246,6 @@
         </div>
     <% } %>
 
+</div>
 </body>
 </html>

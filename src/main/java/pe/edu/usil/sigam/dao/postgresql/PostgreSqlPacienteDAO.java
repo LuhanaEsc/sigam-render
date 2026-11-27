@@ -16,7 +16,7 @@ public class PostgreSqlPacienteDAO implements PacienteDAO {
     public BeanPaciente buscarPorOrdenAtencion(int idOrdenAtencion) throws NegocioException {
         String sql = "SELECT p.id_paciente, p.dni, p.nombres, p.apellidos, "
                    + "p.fecha_nacimiento, p.sexo, p.telefono, p.correo, "
-                   + "p.direccion, p.condicion "
+                   + "p.direccion "
                    + "FROM orden_atencion o "
                    + "JOIN paciente p ON p.id_paciente = o.id_paciente "
                    + "WHERE o.id_orden_atencion = ?";
@@ -40,7 +40,7 @@ public class PostgreSqlPacienteDAO implements PacienteDAO {
     @Override
     public BeanPaciente buscarPorDNI(String dni) {
         String sql = "SELECT id_paciente, dni, nombres, apellidos, fecha_nacimiento, "
-                   + "sexo, telefono, correo, direccion, condicion "
+                   + "sexo, telefono, correo, direccion "
                    + "FROM paciente WHERE dni = ?";
 
         try (Connection cn = ConexionBD.getConexion();
@@ -62,8 +62,8 @@ public class PostgreSqlPacienteDAO implements PacienteDAO {
     @Override
     public int agregar(BeanPaciente paciente) {
         String sql = "INSERT INTO paciente (dni, nombres, apellidos, fecha_nacimiento, "
-                   + "sexo, telefono, correo, direccion, condicion) "
-                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+                   + "sexo, telefono, correo, direccion) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (Connection cn = ConexionBD.getConexion();
              PreparedStatement ps = cn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -76,7 +76,6 @@ public class PostgreSqlPacienteDAO implements PacienteDAO {
             ps.setString(6, paciente.getTelefono());
             ps.setString(7, paciente.getCorreo());
             ps.setString(8, paciente.getDireccion());
-            ps.setString(9, paciente.getCondicion());
 
             int filas = ps.executeUpdate();
             if (filas == 0) {
@@ -99,7 +98,7 @@ public class PostgreSqlPacienteDAO implements PacienteDAO {
     @Override
     public boolean actualizar(BeanPaciente paciente) {
         String sql = "UPDATE paciente SET nombres = ?, apellidos = ?, fecha_nacimiento = ?, "
-                   + "sexo = ?, telefono = ?, correo = ?, direccion = ?, condicion = ? "
+                   + "sexo = ?, telefono = ?, correo = ?, direccion = ? "
                    + "WHERE id_paciente = ? OR dni = ?";
 
         try (Connection cn = ConexionBD.getConexion();
@@ -112,9 +111,8 @@ public class PostgreSqlPacienteDAO implements PacienteDAO {
             ps.setString(5, paciente.getTelefono());
             ps.setString(6, paciente.getCorreo());
             ps.setString(7, paciente.getDireccion());
-            ps.setString(8, paciente.getCondicion());
-            ps.setInt(9, paciente.getIdPaciente());
-            ps.setString(10, paciente.getDni());
+            ps.setInt(8, paciente.getIdPaciente());
+            ps.setString(9, paciente.getDni());
 
             return ps.executeUpdate() > 0;
         } catch (SQLException e) {
@@ -138,7 +136,6 @@ public class PostgreSqlPacienteDAO implements PacienteDAO {
         paciente.setTelefono(rs.getString("telefono"));
         paciente.setCorreo(rs.getString("correo"));
         paciente.setDireccion(rs.getString("direccion"));
-        paciente.setCondicion(rs.getString("condicion"));
         return paciente;
     }
 }
