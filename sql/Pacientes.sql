@@ -1,0 +1,3 @@
+SELECT *
+FROM paciente
+ORDER BY 1;

@@ -1,86 +1,144 @@
 package pe.edu.usil.sigam.dao.postgresql;
-import java.sql.*; 
-import pe.edu.usil.sigam.bean.BeanPaciente; 
-import pe.edu.usil.sigam.dao.PacienteDAO; 
-import pe.edu.usil.sigam.util.ConexionBD; 
-import pe.edu.usil.sigam.util.DatosException; 
+
+import java.sql.Connection;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
+import pe.edu.usil.sigam.bean.BeanPaciente;
+import pe.edu.usil.sigam.dao.PacienteDAO;
+import pe.edu.usil.sigam.util.ConexionBD;
+import pe.edu.usil.sigam.util.NegocioException;
 
 public class PostgreSqlPacienteDAO implements PacienteDAO {
-    @Override 
-    public BeanPaciente buscarPorDNI(String dni) { 
-        String sql = "SELECT * FROM paciente WHERE dni = ?"; 
-        try (Connection cn = ConexionBD.getConexion(); PreparedStatement ps = cn.prepareStatement(sql)) { 
-            ps.setString(1, dni); 
-            try (ResultSet rs = ps.executeQuery()) { 
-                if (!rs.next()) return null; 
-                BeanPaciente p = new BeanPaciente(); 
-                p.setIdPaciente(rs.getInt("id_paciente")); 
-                p.setDni(rs.getString("dni")); 
-                p.setNombres(rs.getString("nombres")); 
-                p.setApellidos(rs.getString("apellidos")); 
-                Date fn = rs.getDate("fecha_nacimiento"); 
-                p.setFechaNacimiento(fn == null ? null : fn.toLocalDate()); 
-                p.setSexo(rs.getString("sexo")); 
-                p.setTelefono(rs.getString("telefono")); 
-                p.setCorreo(rs.getString("correo")); 
-                p.setDireccion(rs.getString("direccion")); 
-                p.setCondicionSis(rs.getString("condicion_sis")); 
-                p.setEstadoValidacion(rs.getString("estado_validacion")); 
-                return p; 
-            } 
-        } catch (SQLException e) { 
-            throw new DatosException("Error al buscar paciente", e); 
-        } 
-    } 
-    /** Inserta el paciente y apertura su historia clínica en la misma transacción (RN04). */ 
-    @Override 
-    public int agregar(BeanPaciente p) { 
-        String sqlPac = "INSERT INTO paciente (dni, nombres, apellidos, fecha_nacimiento, sexo, telefono, " 
-                      + "correo, direccion, condicion_sis, estado_validacion) " 
-                      + "VALUES (?,?,?,?,?,?,?,?,?,?) RETURNING id_paciente"; 
-        String sqlHc = "INSERT INTO historia_clinica (id_paciente, fecha_apertura) VALUES (?, CURRENT_DATE)"; 
-        try (Connection cn = ConexionBD.getConexion()) { 
-            cn.setAutoCommit(false); 
-            try (PreparedStatement ps = cn.prepareStatement(sqlPac); 
-                 PreparedStatement psHc = cn.prepareStatement(sqlHc)) { 
-                ps.setString(1, p.getDni()); 
-                ps.setString(2, p.getNombres()); 
-                ps.setString(3, p.getApellidos()); 
-                ps.setDate(4, p.getFechaNacimiento() == null ? null : Date.valueOf(p.getFechaNacimiento())); 
-                ps.setString(5, p.getSexo()); 
-                ps.setString(6, p.getTelefono()); 
-                ps.setString(7, p.getCorreo()); 
-                ps.setString(8, p.getDireccion()); 
-                ps.setString(9, p.getCondicionSis()); 
-                ps.setString(10, p.getEstadoValidacion()); 
-                
-                int id; 
-                try (ResultSet rs = ps.executeQuery()) { rs.next(); id = rs.getInt(1); } 
-                psHc.setInt(1, id); 
-                psHc.executeUpdate(); 
-                cn.commit(); 
-                return id; 
-            } catch (SQLException e) { 
-                cn.rollback(); 
-                throw e; 
-            } 
-        } catch (SQLException e) { 
-            throw new DatosException("Error al registrar paciente", e); 
-        } 
-    } 
 
-    @Override 
-    public boolean actualizar(BeanPaciente p) { 
-        String sql = "UPDATE paciente SET telefono = ?, correo = ?, direccion = ?, condicion_sis = ? WHERE dni = ?"; 
-        try (Connection cn = ConexionBD.getConexion(); PreparedStatement ps = cn.prepareStatement(sql)) { 
-            ps.setString(1, p.getTelefono()); 
-            ps.setString(2, p.getCorreo()); 
-            ps.setString(3, p.getDireccion()); 
-            ps.setString(4, p.getCondicionSis()); 
-            ps.setString(5, p.getDni()); 
-            return ps.executeUpdate() == 1; 
-        } catch (SQLException e) { 
-            throw new DatosException("Error al actualizar paciente", e); 
-        } 
-    } 
-} 
+    public BeanPaciente buscarPorOrdenAtencion(int idOrdenAtencion) throws NegocioException {
+        String sql = "SELECT p.id_paciente, p.dni, p.nombres, p.apellidos, "
+                   + "p.fecha_nacimiento, p.sexo, p.telefono, p.correo, "
+                   + "p.direccion, p.condicion "
+                   + "FROM orden_atencion o "
+                   + "JOIN paciente p ON p.id_paciente = o.id_paciente "
+                   + "WHERE o.id_orden_atencion = ?";
+
+        try (Connection cn = ConexionBD.getConexion();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setInt(1, idOrdenAtencion);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                return mapearPaciente(rs);
+            }
+        } catch (SQLException e) {
+            throw new NegocioException("Error al consultar paciente por orden de atención #" + idOrdenAtencion + ": " + e.getMessage());
+        }
+    }
+
+    @Override
+    public BeanPaciente buscarPorDNI(String dni) {
+        String sql = "SELECT id_paciente, dni, nombres, apellidos, fecha_nacimiento, "
+                   + "sexo, telefono, correo, direccion, condicion "
+                   + "FROM paciente WHERE dni = ?";
+
+        try (Connection cn = ConexionBD.getConexion();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setString(1, dni);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next()) {
+                    return null;
+                }
+                return mapearPaciente(rs);
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al buscar paciente por DNI " + dni + ": " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public int agregar(BeanPaciente paciente) {
+        String sql = "INSERT INTO paciente (dni, nombres, apellidos, fecha_nacimiento, "
+                   + "sexo, telefono, correo, direccion, condicion) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+
+        try (Connection cn = ConexionBD.getConexion();
+             PreparedStatement ps = cn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            ps.setString(1, paciente.getDni());
+            ps.setString(2, paciente.getNombres());
+            ps.setString(3, paciente.getApellidos());
+            ps.setDate(4, paciente.getFechaNacimiento() != null ? Date.valueOf(paciente.getFechaNacimiento()) : null);
+            ps.setString(5, paciente.getSexo());
+            ps.setString(6, paciente.getTelefono());
+            ps.setString(7, paciente.getCorreo());
+            ps.setString(8, paciente.getDireccion());
+            ps.setString(9, paciente.getCondicion());
+
+            int filas = ps.executeUpdate();
+            if (filas == 0) {
+                return 0;
+            }
+
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {
+                    int idGenerado = keys.getInt(1);
+                    paciente.setIdPaciente(idGenerado);
+                    return idGenerado;
+                }
+            }
+            return filas;
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al registrar paciente: " + e.getMessage(), e);
+        }
+    }
+
+    @Override
+    public boolean actualizar(BeanPaciente paciente) {
+        String sql = "UPDATE paciente SET nombres = ?, apellidos = ?, fecha_nacimiento = ?, "
+                   + "sexo = ?, telefono = ?, correo = ?, direccion = ?, condicion = ? "
+                   + "WHERE id_paciente = ? OR dni = ?";
+
+        try (Connection cn = ConexionBD.getConexion();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setString(1, paciente.getNombres());
+            ps.setString(2, paciente.getApellidos());
+            ps.setDate(3, paciente.getFechaNacimiento() != null ? Date.valueOf(paciente.getFechaNacimiento()) : null);
+            ps.setString(4, paciente.getSexo());
+            ps.setString(5, paciente.getTelefono());
+            ps.setString(6, paciente.getCorreo());
+            ps.setString(7, paciente.getDireccion());
+            ps.setString(8, paciente.getCondicion());
+            ps.setInt(9, paciente.getIdPaciente());
+            ps.setString(10, paciente.getDni());
+
+            return ps.executeUpdate() > 0;
+        } catch (SQLException e) {
+            throw new RuntimeException("Error al actualizar paciente: " + e.getMessage(), e);
+        }
+    }
+
+    private BeanPaciente mapearPaciente(ResultSet rs) throws SQLException {
+        BeanPaciente paciente = new BeanPaciente();
+        paciente.setIdPaciente(rs.getInt("id_paciente"));
+        paciente.setDni(rs.getString("dni"));
+        paciente.setNombres(rs.getString("nombres"));
+        paciente.setApellidos(rs.getString("apellidos"));
+
+        Date fechaNac = rs.getDate("fecha_nacimiento");
+        if (fechaNac != null) {
+            paciente.setFechaNacimiento(fechaNac.toLocalDate());
+        }
+
+        paciente.setSexo(rs.getString("sexo"));
+        paciente.setTelefono(rs.getString("telefono"));
+        paciente.setCorreo(rs.getString("correo"));
+        paciente.setDireccion(rs.getString("direccion"));
+        paciente.setCondicion(rs.getString("condicion"));
+        return paciente;
+    }
+}

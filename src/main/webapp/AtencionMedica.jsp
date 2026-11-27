@@ -1,136 +1,163 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.List, pe.edu.usil.sigam.bean.BeanTriaje, pe.edu.usil.sigam.bean.BeanHistorialItem" %>
-<%@ include file="/WEB-INF/jspf/header.jspf" %>
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+<%@ page import="java.util.List" %>
+<%@ page import="pe.edu.usil.sigam.bean.BeanPaciente" %>
+<%@ page import="pe.edu.usil.sigam.bean.BeanTriaje" %>
+<%@ page import="pe.edu.usil.sigam.bean.BeanHistorialItem" %>
 <%
+    String idOrdenBuscada = (String) request.getAttribute("idOrdenBuscada");
+    BeanPaciente paciente = (BeanPaciente) request.getAttribute("paciente");
     BeanTriaje triaje = (BeanTriaje) request.getAttribute("triaje");
-    List<BeanHistorialItem> historial = (List<BeanHistorialItem>) request.getAttribute("historial");
-    Integer idAtencion = (Integer) request.getAttribute("idAtencion");
-    String error = (String) request.getAttribute("error");
-    String exito = (String) request.getAttribute("exito");
-    String dni = request.getParameter("dni") != null ? request.getParameter("dni").trim() : "";
-    String idOrden = request.getParameter("idOrdenAtencion") != null ? request.getParameter("idOrdenAtencion").trim() : "";
-    boolean buscoDatos = "POST".equalsIgnoreCase(request.getMethod()) && (!dni.isEmpty() || !idOrden.isEmpty());
+    String avisoTriaje = (String) request.getAttribute("avisoTriaje");
+    String errorMsg = (String) request.getAttribute("error");
+    String exitoMsg = (String) request.getAttribute("exito");
+    @SuppressWarnings("unchecked")
+    List<BeanHistorialItem> historia = (List<BeanHistorialItem>) request.getAttribute("historiaClinica");
 %>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Consulta de Medicina General (CUS08)</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 24px; color: #1f2937; }
+        h1 { color: #0b5ed7; margin-bottom: 16px; }
+        .card { border: 1px solid #d1d5db; border-radius: 8px; padding: 16px; margin-bottom: 16px; background: #fff; }
+        .form-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+        .field { display: flex; flex-direction: column; gap: 6px; }
+        input[type="text"], input[type="number"], textarea {
+            padding: 8px 10px; border: 1px solid #9ca3af; border-radius: 6px; font-size: 14px;
+        }
+        button {
+            padding: 9px 16px; background: #0b5ed7; color: #fff; border: none;
+            border-radius: 6px; cursor: pointer; font-size: 14px;
+        }
+        button:hover { background: #094db1; }
+        .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; padding: 12px; border-radius: 6px; margin-bottom: 14px; }
+        .alert-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; padding: 12px; border-radius: 6px; margin-bottom: 14px; }
+        .alert-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; padding: 12px; border-radius: 6px; margin-bottom: 14px; }
+        .triaje-box { background: #e0f2fe; border: 1px solid #7dd3fc; padding: 14px; border-radius: 6px; margin-bottom: 16px; }
+        .badge-prio { background: #dc2626; color: #fff; padding: 2px 8px; border-radius: 4px; font-weight: bold; }
+        .paciente-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        th, td { border: 1px solid #e5e7eb; padding: 8px 10px; text-align: left; font-size: 14px; }
+        th { background: #f3f4f6; }
+    </style>
+</head>
+<body>
 
-<h4 class="fw-bold text-primary mb-3">Consulta de Medicina General (CUS08)</h4>
+    <h1>Consulta de Medicina General (CUS08)</h1>
 
-<% if (error != null && !error.isEmpty()) { %>
-<div class="alert alert-danger alert-dismissible fade show" role="alert">
-    <strong>Error:</strong> <%= error %>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-</div>
-<% } %>
+    <% if (errorMsg != null) { %>
+        <div class="alert-error"><%= errorMsg %></div>
+    <% } %>
 
-<% if (exito != null && !exito.isEmpty()) { %>
-<div class="alert alert-success alert-dismissible fade show" role="alert">
-    <strong>¡Listo!</strong> <%= exito %>
-    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
-</div>
-<% } %>
+    <% if (exitoMsg != null) { %>
+        <div class="alert-ok"><%= exitoMsg %></div>
+    <% } %>
 
-<div class="card card-sigam mb-4">
-    <div class="card-body">
-        <form action="<%= request.getContextPath() %>/atencion" method="post" class="row g-3 align-items-end">
-            <div class="col-md-4">
-                <label class="form-label fw-semibold">DNI del Paciente *</label>
-                <input type="text" name="dni" class="form-control" value="<%= dni %>" pattern="\d{8}" maxlength="8" required>
-            </div>
-            <div class="col-md-4">
-                <label class="form-label fw-semibold">ID Orden de Atención *</label>
-                <input type="number" name="idOrdenAtencion" class="form-control" value="<%= idOrden %>" min="1" required>
-            </div>
-            <div class="col-md-4">
-                <button type="submit" class="btn btn-principal">Cargar Triaje e Historia</button>
-            </div>
-        </form>
-    </div>
-</div>
-
-<% if (triaje != null) { %>
-<div class="alert alert-info">
-    <strong>Signos Vitales (Triaje):</strong>
-    Temp: <%= triaje.getTemperatura() %> °C |
-    PA: <%= triaje.getPresionArterial() %> mmHg |
-    FC: <%= triaje.getFrecuenciaCardiaca() %> lpm |
-    Peso: <%= triaje.getPeso() %> kg |
-    Talla: <%= triaje.getTalla() %> m |
-    <span class="badge bg-danger">Prioridad <%= triaje.getPrioridad() %></span>
-    <div class="mt-1"><strong>Síntomas:</strong> <%= triaje.getSintomas() != null ? triaje.getSintomas() : "Ninguno" %></div>
-</div>
-<% } else if (buscoDatos && !idOrden.isEmpty()) { %>
-<div class="alert alert-warning">
-    No se encontró registro de triaje para la <strong>Orden de Atención #<%= idOrden %></strong>.
-</div>
-<% } %>
-
-<div class="card card-sigam mb-4">
-    <div class="card-header bg-white fw-bold">Registro de Atención Médica</div>
-    <div class="card-body">
-        <form action="<%= request.getContextPath() %>/atencion" method="post">
-            <input type="hidden" name="accion" value="registrar">
-            <input type="hidden" name="dni" value="<%= dni %>">
-            <input type="hidden" name="idOrdenAtencion" value="<%= idOrden %>">
-
-            <div class="row g-3">
-                <div class="col-md-8">
-                    <label class="form-label fw-semibold">Motivo de Consulta *</label>
-                    <input type="text" name="motivoConsulta" class="form-control" maxlength="255" required>
+    <div class="card">
+        <form action="<%= request.getContextPath() %>/AtencionServlet" method="post">
+            <input type="hidden" name="accion" value="cargar">
+            <div class="form-row">
+                <div class="field">
+                    <label for="idOrdenAtencion"><strong>ID Orden de Atención *</strong></label>
+                    <input type="number" id="idOrdenAtencion" name="idOrdenAtencion" min="1" required
+                           value="<%= idOrdenBuscada != null ? idOrdenBuscada : "" %>"
+                           placeholder="Ej. 3">
                 </div>
-                <div class="col-md-4">
-                    <label class="form-label fw-semibold">Código Diagnóstico CIE-10 *</label>
-                    <input type="text" name="codigoCie10" class="form-control" placeholder="Ej. R51, J00, I10" required>
-                </div>
-                <div class="col-12">
-                    <label class="form-label fw-semibold">Tratamiento (Receta Médica) *</label>
-                    <textarea name="tratamiento" class="form-control" rows="3" required></textarea>
-                </div>
-                <div class="col-12">
-                    <label class="form-label fw-semibold">Indicaciones y Recomendaciones</label>
-                    <textarea name="indicaciones" class="form-control" rows="2"></textarea>
-                </div>
-            </div>
-
-            <div class="d-flex justify-content-between align-items-center mt-4">
-                <div>
-                    <% if (idAtencion != null) { %>
-                    <a href="<%= request.getContextPath() %>/referencia?idAtencion=<%= idAtencion %>"
-                       class="btn btn-outline-danger">Emitir Referencia (Atención #<%= idAtencion %>)</a>
-                    <% } %>
-                </div>
-                <div class="d-flex gap-2">
-                    <a href="<%= request.getContextPath() %>/menu.jsp" class="btn btn-secondary">Cancelar</a>
-                    <button type="submit" class="btn btn-principal">Guardar Atención</button>
-                </div>
+                <button type="submit">Cargar Atención</button>
             </div>
         </form>
     </div>
-</div>
 
-<% if (historial != null && !historial.isEmpty()) { %>
-<div class="card card-sigam">
-    <div class="card-header bg-white fw-bold">Antecedentes en Historia Clínica</div>
-    <div class="card-body p-0">
-        <table class="table table-sm table-striped mb-0">
-            <thead>
-                <tr><th>Fecha</th><th>Tipo</th><th>Resumen</th><th>Detalle</th></tr>
-            </thead>
-            <tbody>
-            <% for (BeanHistorialItem item : historial) { %>
-                <tr>
-                    <td><%= item.getFecha() != null ? item.getFecha().toLocalDate() : "" %></td>
-                    <td><span class="badge bg-secondary"><%= item.getTipo() %></span></td>
-                    <td><%= item.getResumen() %></td>
-                    <td><%= item.getDetalle() %></td>
-                </tr>
+    <% if (paciente != null) { %>
+        <div class="card">
+            <h3>Datos del Paciente</h3>
+            <div class="paciente-grid">
+                <div><strong>DNI:</strong> <%= paciente.getDni() %></div>
+                <div><strong>Nombres y Apellidos:</strong> <%= paciente.getNombres() %> <%= paciente.getApellidos() %></div>
+                <div><strong>Sexo:</strong> <%= paciente.getSexo() != null ? paciente.getSexo() : "-" %></div>
+                <div><strong>Fecha de Nacimiento:</strong> <%= paciente.getFechaNacimiento() != null ? paciente.getFechaNacimiento() : "-" %></div>
+                <div><strong>Teléfono:</strong> <%= paciente.getTelefono() != null ? paciente.getTelefono() : "-" %></div>
+                <div><strong>Condición:</strong> <%= paciente.getCondicion() != null ? paciente.getCondicion() : "-" %></div>
+            </div>
+        </div>
+    <% } %>
+
+    <% if (triaje != null) { %>
+        <div class="triaje-box">
+            <div>
+                <strong>Signos Vitales (Triaje):</strong>
+                Temp: <%= triaje.getTemperatura() %> °C |
+                PA: <%= triaje.getPresionArterial() %> mmHg |
+                FC: <%= triaje.getFrecuenciaCardiaca() %> lpm |
+                Peso: <%= triaje.getPeso() %> kg |
+                Talla: <%= triaje.getTalla() %> m |
+                <span class="badge-prio">Prioridad <%= triaje.getPrioridad() %></span>
+            </div>
+            <div style="margin-top: 6px;">
+                <strong>Síntomas:</strong> <%= triaje.getSintomas() %>
+            </div>
+        </div>
+    <% } else if (avisoTriaje != null) { %>
+        <div class="alert-warn"><%= avisoTriaje %></div>
+    <% } %>
+
+    <% if (paciente != null) { %>
+        <div class="card">
+            <h3>Historial Clínico</h3>
+            <% if (historia != null && !historia.isEmpty()) { %>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Registro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% for (BeanHistorialItem item : historia) { %>
+                            <tr>
+                                <td><%= item.toString() %></td>
+                            </tr>
+                        <% } %>
+                    </tbody>
+                </table>
+            <% } else { %>
+                <p>No hay registros previos en la historia clínica para este paciente.</p>
             <% } %>
-            </tbody>
-        </table>
-    </div>
-</div>
-<% } else if (buscoDatos && !dni.isEmpty() && error == null) { %>
-<div class="alert alert-secondary">
-    El paciente con DNI <strong><%= dni %></strong> no registra antecedentes previos en su historia clínica.
-</div>
-<% } %>
+        </div>
 
-<%@ include file="/WEB-INF/jspf/footer.jspf" %>
+        <div class="card">
+            <h3>Registro de Atención Médica</h3>
+            <form action="<%= request.getContextPath() %>/AtencionServlet" method="post">
+                <input type="hidden" name="accion" value="guardar">
+                <input type="hidden" name="idOrdenAtencion" value="<%= idOrdenBuscada %>">
+                <input type="hidden" name="dni" value="<%= paciente.getDni() %>">
+
+                <div class="form-row" style="margin-bottom: 12px;">
+                    <div class="field" style="flex: 1;">
+                        <label for="motivoConsulta"><strong>Motivo de Consulta *</strong></label>
+                        <input type="text" id="motivoConsulta" name="motivoConsulta" required>
+                    </div>
+                    <div class="field">
+                        <label for="cie10"><strong>Código Diagnóstico CIE-10 *</strong></label>
+                        <input type="text" id="cie10" name="cie10" required placeholder="Ej. J00">
+                    </div>
+                </div>
+
+                <div class="field" style="margin-bottom: 12px;">
+                    <label for="tratamiento"><strong>Tratamiento *</strong></label>
+                    <textarea id="tratamiento" name="tratamiento" rows="2" required></textarea>
+                </div>
+
+                <div class="field" style="margin-bottom: 12px;">
+                    <label for="observaciones"><strong>Observaciones</strong></label>
+                    <textarea id="observaciones" name="observaciones" rows="2"></textarea>
+                </div>
+
+                <button type="submit">Guardar Atención</button>
+            </form>
+        </div>
+    <% } %>
+
+</body>
+</html>

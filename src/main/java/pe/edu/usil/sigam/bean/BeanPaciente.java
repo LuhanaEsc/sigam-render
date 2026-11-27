@@ -1,53 +1,96 @@
-package pe.edu.usil.sigam.bean; 
-import java.io.Serializable; 
-import java.time.*; 
+package pe.edu.usil.sigam.bean;
 
-public class BeanPaciente implements Serializable { 
-    private static final long serialVersionUID = 1L; 
-    private int idPaciente; 
-    private String dni; 
-    private String nombres; 
-    private String apellidos; 
-    private LocalDate fechaNacimiento; 
-    private String sexo; 
-    private String telefono; 
-    private String correo; 
-    private String direccion; 
-    private String condicionSis; 
-    private String estadoValidacion; 
+import java.time.LocalDate;
 
-    public BeanPaciente() { } 
+public class BeanPaciente {
+    private int idPaciente;
+    private String dni;
+    private String nombres;
+    private String apellidos;
+    private LocalDate fechaNacimiento;
+    private String sexo;
+    private String telefono;
+    private String correo;
+    private String direccion;
+    private String condicion;
 
-    public int getIdPaciente() { return idPaciente; } 
-    public void setIdPaciente(int idPaciente) { this.idPaciente = idPaciente; } 
+    public int getIdPaciente() {
+        return idPaciente;
+    }
 
-    public String getDni() { return dni; }
-    public void setDni(String dni) { this.dni = dni; }
+    public void setIdPaciente(int idPaciente) {
+        this.idPaciente = idPaciente;
+    }
 
-    public String getNombres() { return nombres; }
-    public void setNombres(String nombres) { this.nombres = nombres; }
+    public String getDni() {
+        return dni;
+    }
 
-    public String getApellidos() { return apellidos; }
-    public void setApellidos(String apellidos) { this.apellidos = apellidos; }
+    public void setDni(String dni) {
+        this.dni = dni;
+    }
 
-    public LocalDate getFechaNacimiento() { return fechaNacimiento; }
-    public void setFechaNacimiento(LocalDate fechaNacimiento) { this.fechaNacimiento = fechaNacimiento; }
+    public String getNombres() {
+        return nombres;
+    }
 
-    public String getSexo() { return sexo; }
-    public void setSexo(String sexo) { this.sexo = sexo; }
+    public void setNombres(String nombres) {
+        this.nombres = nombres;
+    }
 
-    public String getTelefono() { return telefono; }
-    public void setTelefono(String telefono) { this.telefono = telefono; }
+    public String getApellidos() {
+        return apellidos;
+    }
 
-    public String getCorreo() { return correo; }
-    public void setCorreo(String correo) { this.correo = correo; }
+    public void setApellidos(String apellidos) {
+        this.apellidos = apellidos;
+    }
 
-    public String getDireccion() { return direccion; }
-    public void setDireccion(String direccion) { this.direccion = direccion; }
+    public LocalDate getFechaNacimiento() {
+        return fechaNacimiento;
+    }
 
-    public String getCondicionSis() { return condicionSis; }
-    public void setCondicionSis(String condicionSis) { this.condicionSis = condicionSis; }
+    public void setFechaNacimiento(LocalDate fechaNacimiento) {
+        this.fechaNacimiento = fechaNacimiento;
+    }
 
-    public String getEstadoValidacion() { return estadoValidacion; }
-    public void setEstadoValidacion(String estadoValidacion) { this.estadoValidacion = estadoValidacion; }
-} 
+    public String getSexo() {
+        return sexo;
+    }
+
+    public void setSexo(String sexo) {
+        this.sexo = sexo;
+    }
+
+    public String getTelefono() {
+        return telefono;
+    }
+
+    public void setTelefono(String telefono) {
+        this.telefono = telefono;
+    }
+
+    public String getCorreo() {
+        return correo;
+    }
+
+    public void setCorreo(String correo) {
+        this.correo = correo;
+    }
+
+    public String getDireccion() {
+        return direccion;
+    }
+
+    public void setDireccion(String direccion) {
+        this.direccion = direccion;
+    }
+
+    public String getCondicion() {
+        return condicion;
+    }
+
+    public void setCondicion(String condicion) {
+        this.condicion = condicion;
+    }
+}

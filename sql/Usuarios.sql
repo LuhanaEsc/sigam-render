@@ -1,0 +1,3 @@
+SELECT *
+FROM usuario
+ORDER BY id_usuario;

@@ -96,8 +96,7 @@ public class PacienteServlet extends BaseServlet {
         p.setTelefono(req.getParameter("telefono"));
         p.setCorreo(req.getParameter("correo"));
         p.setDireccion(req.getParameter("direccion"));
-        p.setCondicionSis(req.getParameter("condicionSis"));
-        p.setEstadoValidacion(req.getParameter("estadoValidacion"));
+        p.setCondicion(req.getParameter("condicionSis"));
         return p;
     }
 }
