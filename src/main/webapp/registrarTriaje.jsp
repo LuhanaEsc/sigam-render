@@ -1,149 +1,215 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.util.List, java.math.BigDecimal, pe.edu.usil.sigam.bean.BeanOrdenAtencion" %>
-<%@ include file="/WEB-INF/jspf/header.jspf" %>
-<%
-    List<BeanOrdenAtencion> cola = (List<BeanOrdenAtencion>) request.getAttribute("cola");
-    List<String> fuera = (List<String>) request.getAttribute("camposFueraDeRango");
-    BigDecimal imc = (BigDecimal) request.getAttribute("imc");
-    String ordenSel = request.getParameter("idOrdenAtencion") != null ? request.getParameter("idOrdenAtencion") : "";
-%>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" language="java" %>
+<%@ taglib uri="http://java.sun.com/jsp/jstl/core" prefix="c" %>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>SIGAM — Cola y Registro de Triaje (CUS07)</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f9; color: #1f2937; }
+        .layout { display: flex; min-height: 100vh; }
+        .sidebar { width: 220px; background: #ffffff; border-right: 1px solid #e5e7eb; padding: 20px; }
+        .sidebar a { display: block; padding: 8px 10px; color: #374151; text-decoration: none; border-radius: 6px; margin-bottom: 6px; }
+        .sidebar a.active { background: #e8f0fe; color: #1d4ed8; font-weight: bold; }
+        .content { flex: 1; padding: 24px 32px; }
+        .alert { padding: 12px 16px; border-radius: 6px; margin-bottom: 18px; }
+        .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+        .alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+        .grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 24px; align-items: start; }
+        .card { background: #ffffff; border: 1px solid #d1d5db; border-radius: 6px; overflow: hidden; }
+        .card-header { padding: 12px 16px; font-weight: bold; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; }
+        .card-body { padding: 16px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 10px; border-bottom: 1px solid #e5e7eb; text-align: left; font-size: 14px; }
+        .empty-msg { text-align: center; color: #6b7280; padding: 24px 10px; }
+        .form-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+        .form-control { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 4px; font-size: 14px; }
+        .form-control.is-invalid { border-color: #dc2626; background: #fef2f2; }
+        .badge-imc { background: #e0f2fe; color: #0369a1; font-size: 12px; padding: 4px 10px; border-radius: 12px; }
+        .actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+        .btn { padding: 9px 16px; border: none; border-radius: 4px; font-size: 14px; cursor: pointer; }
+        .btn-secondary { background: #6b7280; color: #fff; }
+        .btn-primary { background: #0d47a1; color: #fff; }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <a href="${pageContext.request.contextPath}/inicio">Inicio</a>
+        <div style="font-size:11px; color:#6b7280; margin:14px 0 6px; font-weight:bold;">ATENCIÓN PREVIA</div>
+        <a href="${pageContext.request.contextPath}/triaje" class="active">Cola y Triaje</a>
+    </aside>
 
-<h4 class="fw-bold text-primary mb-3">Atención Previa: Cola y Registro de Triaje (CUS07)</h4>
+    <main class="content">
+        <c:if test="${not empty exito}">
+            <div class="alert alert-success"><strong>Confirmación:</strong> ${exito}</div>
+        </c:if>
+        <c:if test="${not empty error}">
+            <div class="alert alert-danger"><strong>Aviso:</strong> ${error}</div>
+        </c:if>
+        <c:if test="${empty cola}">
+            <div class="alert alert-warning">
+                No es posible registrar triaje porque no hay pacientes en la cola de espera de hoy.
+            </div>
+        </c:if>
 
-<div class="row g-4">
-    <div class="col-lg-5">
-        <div class="card card-sigam">
-            <div class="card-header bg-white fw-bold">Cola de Pacientes en Espera (Hoy)</div>
-            <div class="card-body p-0">
-                <table class="table table-hover mb-0 align-middle">
-                    <thead class="table-light">
+        <h2 style="color:#0d47a1; margin-top:0;">Atención Previa: Cola y Registro de Triaje (CUS07)</h2>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-header">Cola de Pacientes en Espera (Hoy)</div>
+                <div class="card-body" style="padding:0;">
+                    <table>
+                        <thead>
                         <tr>
                             <th>Ticket</th>
                             <th>Orden</th>
                             <th>Origen</th>
                             <th>Acción</th>
                         </tr>
-                    </thead>
-                    <tbody>
-                    <% if (cola == null || cola.isEmpty()) { %>
-                        <tr><td colspan="4" class="text-center text-muted py-3">Sin pacientes en espera.</td></tr>
-                    <% } else {
-                        for (BeanOrdenAtencion o : cola) { %>
-                        <tr>
-                            <td class="fw-bold">#<%= o.getNumeroTicket() %></td>
-                            <td><%= o.getIdOrdenAtencion() %></td>
-                            <td><%= o.getOrigen() %></td>
-                            <td>
-                                <a href="<%= request.getContextPath() %>/triaje?idOrdenAtencion=<%= o.getIdOrdenAtencion() %>"
-                                   class="btn btn-sm btn-outline-primary">Seleccionar</a>
-                            </td>
-                        </tr>
-                    <%  }
-                       } %>
-                    </tbody>
-                </table>
+                        </thead>
+                        <tbody>
+                        <c:choose>
+                            <c:when test="${empty cola}">
+                                <tr>
+                                    <td colspan="4" class="empty-msg">Sin pacientes en espera.</td>
+                                </tr>
+                            </c:when>
+                            <c:otherwise>
+                                <c:forEach var="item" items="${cola}">
+                                    <tr>
+                                        <td>${item.numeroTicket}</td>
+                                        <td>#${item.idOrdenAtencion}</td>
+                                        <td>${item.origen}</td>
+                                        <td>
+                                            <button type="button" class="btn btn-primary"
+                                                    style="padding:5px 10px; font-size:12px;"
+                                                    data-orden="${item.idOrdenAtencion}"
+                                                    onclick="seleccionarOrden(this)">
+                                                Atender
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </c:forEach>
+                            </c:otherwise>
+                        </c:choose>
+                        </tbody>
+                    </table>
+                </div>
             </div>
-        </div>
-    </div>
 
-    <div class="col-lg-7">
-        <div class="card card-sigam">
-            <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                <span class="fw-bold">Signos Vitales y Medidas Antropométricas</span>
-                <% if (imc != null) { %>
-                    <span class="badge bg-info text-dark">Último IMC calculado: <%= imc %> kg/m²</span>
-                <% } %>
-            </div>
-            <div class="card-body">
-                <form action="<%= request.getContextPath() %>/triaje" method="post">
-                    <input type="hidden" name="accion" value="registrar">
-                    <div class="row g-3">
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">ID Orden Atención *</label>
-                            <input type="number" name="idOrdenAtencion" class="form-control" value="<%= ordenSel %>" required>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Temperatura (°C) *</label>
-                            <input type="number" step="0.1" name="temperatura"
-                                   value="<%= request.getParameter("temperatura") != null ? request.getParameter("temperatura") : "36.8" %>"
-                                   class="form-control <%= fuera != null && fuera.contains("temperatura") ? "campo-error" : "" %>" required>
-                            <% if (fuera != null && fuera.contains("temperatura")) { %>
-                                <div class="texto-validacion">Fuera de rango (34 - 42 °C)</div>
-                            <% } %>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Presión Arterial (mmHg) *</label>
-                            <input type="text" name="presionArterial" placeholder="120/80"
-                                   value="<%= request.getParameter("presionArterial") != null ? request.getParameter("presionArterial") : "120/80" %>"
-                                   class="form-control <%= fuera != null && fuera.contains("presionArterial") ? "campo-error" : "" %>" required>
-                            <% if (fuera != null && fuera.contains("presionArterial")) { %>
-                                <div class="texto-validacion">Formato inválido (ej. 120/80)</div>
-                            <% } %>
-                        </div>
+            <div class="card">
+                <div class="card-header">
+                    <span>Signos Vitales y Medidas Antropométricas</span>
+                    <c:if test="${not empty imc}">
+                        <span class="badge-imc">Último IMC calculado: ${imc} kg/m²</span>
+                    </c:if>
+                </div>
+                <div class="card-body">
+                    <form action="${pageContext.request.contextPath}/triaje" method="post">
+                        <input type="hidden" name="accion" value="registrar">
 
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Frec. Cardíaca (lpm) *</label>
-                            <input type="number" name="frecuenciaCardiaca"
-                                   value="<%= request.getParameter("frecuenciaCardiaca") != null ? request.getParameter("frecuenciaCardiaca") : "76" %>"
-                                   class="form-control <%= fuera != null && fuera.contains("frecuenciaCardiaca") ? "campo-error" : "" %>" required>
-                            <% if (fuera != null && fuera.contains("frecuenciaCardiaca")) { %>
-                                <div class="texto-validacion">Fuera de rango (40 - 180 lpm)</div>
-                            <% } %>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Peso (kg) *</label>
-                            <input type="number" step="0.1" name="peso"
-                                   value="<%= request.getParameter("peso") != null ? request.getParameter("peso") : "" %>"
-                                   class="form-control <%= fuera != null && fuera.contains("peso") ? "campo-error" : "" %>" required>
-                            <% if (fuera != null && fuera.contains("peso")) { %>
-                                <div class="texto-validacion">Fuera de rango (2 - 300 kg)</div>
-                            <% } %>
-                        </div>
-                        <div class="col-md-4">
-                            <label class="form-label fw-semibold">Talla (m) *</label>
-                            <input type="number" step="0.01" name="talla" placeholder="1.70"
-                                   value="<%= request.getParameter("talla") != null ? request.getParameter("talla") : "" %>"
-                                   class="form-control <%= fuera != null && fuera.contains("talla") ? "campo-error" : "" %>" required>
-                            <% if (fuera != null && fuera.contains("talla")) { %>
-                                <div class="texto-validacion">Fuera de rango (0.40 - 2.50 m)</div>
-                            <% } %>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="idOrdenAtencion">ID Orden Atención *</label>
+                                <input type="number" id="idOrdenAtencion" name="idOrdenAtencion"
+                                       class="form-control" required min="1"
+                                       value="${param.idOrdenAtencion}"
+                                       ${empty cola ? 'disabled' : ''}>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="temperatura">Temperatura (°C) *</label>
+                                <input type="number" step="0.1" id="temperatura" name="temperatura"
+                                       class="form-control ${camposFueraDeRango.contains('temperatura') ? 'is-invalid' : ''}"
+                                       required value="${param.temperatura}"
+                                       ${empty cola ? 'disabled' : ''}>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="presionArterial">Presión Arterial (mmHg) *</label>
+                                <input type="text" id="presionArterial" name="presionArterial"
+                                       class="form-control ${camposFueraDeRango.contains('presionArterial') ? 'is-invalid' : ''}"
+                                       placeholder="120/80" required value="${param.presionArterial}"
+                                       ${empty cola ? 'disabled' : ''}>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="frecuenciaCardiaca">Frec. Cardíaca (lpm) *</label>
+                                <input type="number" id="frecuenciaCardiaca" name="frecuenciaCardiaca"
+                                       class="form-control ${camposFueraDeRango.contains('frecuenciaCardiaca') ? 'is-invalid' : ''}"
+                                       required value="${param.frecuenciaCardiaca}"
+                                       ${empty cola ? 'disabled' : ''}>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="peso">Peso (kg) *</label>
+                                <input type="number" step="0.01" id="peso" name="peso"
+                                       class="form-control ${camposFueraDeRango.contains('peso') ? 'is-invalid' : ''}"
+                                       required value="${param.peso}"
+                                       ${empty cola ? 'disabled' : ''}>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="talla">Talla (m) *</label>
+                                <input type="number" step="0.01" id="talla" name="talla"
+                                       class="form-control ${camposFueraDeRango.contains('talla') ? 'is-invalid' : ''}"
+                                       required value="${param.talla}"
+                                       ${empty cola ? 'disabled' : ''}>
+                            </div>
                         </div>
 
-                        <div class="col-12">
-                            <label class="form-label fw-semibold">Síntomas Reportados</label>
-                            <textarea name="sintomas" class="form-control" rows="2"><%= request.getParameter("sintomas") != null ? request.getParameter("sintomas") : "" %></textarea>
+                        <div class="form-group">
+                            <label for="sintomas">Síntomas Reportados</label>
+                            <textarea id="sintomas" name="sintomas" rows="3"
+                                      class="form-control" ${empty cola ? 'disabled' : ''}>${param.sintomas}</textarea>
                         </div>
 
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold">Prioridad de Atención</label>
-                            <select name="prioridad" class="form-select">
-                                <option value="">Automática según signos vitales</option>
-                                <option value="I">Prioridad I (Alta)</option>
-                                <option value="II">Prioridad II (Media)</option>
-                                <option value="III">Prioridad III (Baja)</option>
+                        <div class="form-group">
+                            <label for="prioridad">Prioridad de Atención</label>
+                            <select id="prioridad" name="prioridad" class="form-control" ${empty cola ? 'disabled' : ''}>
+                                <option value="" ${empty param.prioridad ? 'selected' : ''}>
+                                    Automática según signos vitales
+                                </option>
+                                <option value="I" ${param.prioridad == 'I' ? 'selected' : ''}>I</option>
+                                <option value="II" ${param.prioridad == 'II' ? 'selected' : ''}>II</option>
+                                <option value="III" ${param.prioridad == 'III' ? 'selected' : ''}>III</option>
                             </select>
                         </div>
 
-                        <% if (fuera != null && !fuera.isEmpty()) { %>
-                        <div class="col-12">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="confirmarValores" value="si" id="chkConfirmar">
-                                <label class="form-check-label text-danger fw-semibold" for="chkConfirmar">
-                                    Confirmo que los valores fuera de rango fueron verificados clínicamente.
+                        <c:if test="${not empty camposFueraDeRango}">
+                            <div class="form-group">
+                                <label>
+                                    <input type="checkbox" name="confirmarValores" value="si">
+                                    Confirmo que los valores fuera de rango han sido verificados.
                                 </label>
                             </div>
-                        </div>
-                        <% } %>
-                    </div>
+                        </c:if>
 
-                    <div class="d-flex justify-content-end gap-2 mt-4">
-                        <a href="<%= request.getContextPath() %>/triaje" class="btn btn-secondary">Cancelar</a>
-                        <button type="submit" class="btn btn-principal">Guardar Triaje</button>
-                    </div>
-                </form>
+                        <div class="actions">
+                            <button type="reset" class="btn btn-secondary" ${empty cola ? 'disabled' : ''}>Cancelar</button>
+                            <button type="submit" class="btn btn-primary" ${empty cola ? 'disabled' : ''}>Guardar Triaje</button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
-    </div>
+    </main>
 </div>
 
-<%@ include file="/WEB-INF/jspf/footer.jspf" %>
+<script>
+    function seleccionarOrden(btn) {
+        const idOrden = btn.getAttribute('data-orden');
+        const inputOrden = document.getElementById('idOrdenAtencion');
+        if (inputOrden) {
+            inputOrden.value = idOrden;
+            inputOrden.focus();
+        }
+    }
+</script>
+</body>
+</html>
